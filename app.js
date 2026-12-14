@@ -162,10 +162,11 @@
       rulesAutoH: 'Titrai ir viršelis',
       dirb: 'Dirbtuvės',
       // 27.11: этажи
+      tabFresh: 'Naujausi', tabDl: 'Atsisiųsta',
       floor1: 'Paruošta', floor1Sub: 'Patvirtinta – galite siųsti ir atsisiųsti maksimalia kokybe.',
-      floor2: 'Peržiūrėkite ir patvirtinkite', floor2Sub: 'Po pataisymų. Viskas tinka – spauskite „Viskas gerai“.',
+      floor2: 'Peržiūrėkite ir patvirtinkite', floor2Sub: '', // 14.12 Павел: пояснение не нужно
       floor3: 'Juodraštiniai montažai', floor3Sub: 'Nauji montažai: patinka ar ne, ir trumpas komentaras.',
-      floor4: 'Archyvas', floor4Sub: 'Ankstesnės versijos ir nebenaudojami vaizdo įrašai.',
+      floor4: 'Archyvas', floor4Sub: '',
       oldVersionsH: 'Ankstesnės versijos',
       rounds: function (n) { return 'pataisyta ' + n + ' ' + ltPl(n, 'kartą', 'kartus', 'kartų'); },
       noHdShort: 'laukia max kokybės',
@@ -339,10 +340,11 @@
       coverEmpty: 'Your chosen cover will appear here',
       rulesAutoH: 'Subtitles and cover',
       dirb: 'Workshop',
+      tabFresh: 'Latest', tabDl: 'Downloaded',
       floor1: 'Ready', floor1Sub: 'Approved – you can share and download in max quality.',
-      floor2: 'Review and approve', floor2Sub: 'After corrections. All fine – tap “All good”.',
+      floor2: 'Review and approve', floor2Sub: '',
       floor3: 'Draft edits', floor3Sub: 'New edits: like or not, and a short comment.',
-      floor4: 'Archive', floor4Sub: 'Earlier versions and videos no longer in use.',
+      floor4: 'Archive', floor4Sub: '',
       oldVersionsH: 'Earlier versions',
       rounds: function (n) { return 'corrected ' + n + (n === 1 ? ' time' : ' times'); },
       noHdShort: 'waiting for max quality',
@@ -784,7 +786,7 @@
     var anims = animSamples(c);
     // короткая строка в заголовке: что уже выбрано
     var bits = [sc ? t('dirbSubsShort', sc.level ? loc(sc.level.name) : t('subsPx', sc.px)) + (sc.locked ? ' ✓' : '') : t('dirbSubsNone'),
-      cv && cv.src ? t('dirbCoverYes') : t('dirbCoverWait')];
+    ];
     if (anims.length) bits.push(t('dirbAnim', anims.filter(function (rr) { return !!reactionOf(c.id, rr.latest.id); }).length, anims.length));
     var req = sc && sc.req;
     var titrai = h('section', { class: 'dirb-sec subs' + (sc ? '' : ' is-none'), id: 'subs-' + c.id },
@@ -806,8 +808,8 @@
           : h('div', { class: 'subs-info' }, h('p', { class: 'subs-none', text: isClient() ? t('subsNone') : t('subsNoneTeam') }))));
     var virselis = h('section', { class: 'dirb-sec cover-sec' }, h('h3', { text: t('coverH') }), coverEl(c));
     // анимации: образцы из проекта kind: 'animacijos' — смотреть прямо здесь, «patinka / nepatinka»
-    var anim = anims.length ? h('section', { class: 'dirb-sec anim-sec', id: 'anim-' + c.id }, h('h3', { text: t('animH') }), h('p', { class: 'dirb-sub', text: t('animSub') }),
-      h('div', { class: 'samples' }, anims.map(function (rr) {
+    var anim = anims.length ? h('section', { class: 'dirb-sec anim-sec', id: 'anim-' + c.id }, h('h3', { text: t('animH') }),
+      h('div', { class: 'samples mini' }, anims.map(function (rr) {
         var v = rr.latest, re = reactionOf(c.id, v.id);
         var vid = h('video', { controls: true, playsinline: true, preload: 'none', poster: v.poster || null, src: v.src, controlslist: 'nodownload' });
         vid.playsInline = true;
@@ -827,8 +829,8 @@
         : h('ul', { class: 'voice-stub', id: 'voice-stub' }, [1, 2, 3].map(function (i) { return h('li', null, h('b', { text: t('voiceStub', i) }), h('span', { text: t('voiceSoon') })); })));
     return foldable(key, h('details', { class: 'dirbtuves' + (sc ? '' : ' is-none'), id: 'dirbtuves-' + c.id },
       h('summary', null, h('span', { class: 'rl-i', 'aria-hidden': 'true', text: '✎' }),
-        h('span', { class: 'dirb-t' }, h('b', { text: many ? t('dirbOf', c.name) : t('dirb') }), h('small', { text: bits.join(' · ') }))),
-      h('div', { class: 'dirb-body' }, h('p', { class: 'dirb-sub', text: t('dirbSub') }), titrai, anim, virselis, balsas)));
+        h('span', { class: 'dirb-t' }, h('b', { text: many ? t('dirbOf', c.name) : t('dirb') }), isClient() ? null : h('small', { text: bits.join(' · ') }))), // 14.12: клиенту без строки «Titrai…»
+      h('div', { class: 'dirb-body' }, titrai, anim))); // 14.12: обложку и голос пока убрали, пояснения — тоже (Павел)
   }
   // образцы анимаций: ролики проекта с kind: 'animacijos' (у SHIZURI — «Animacijų stiliai»); на этажах их нет
   function animSamples(c) { return clientReels(c).filter(function (rr) { return rr.p.kind === 'animacijos'; }); }
@@ -1129,10 +1131,11 @@
   }
   function floorHead(f, extra) {
     return h('div', { class: 'floor-h' }, h('span', { class: 'fl-n', 'aria-hidden': 'true', text: String(f) }),
-      h('div', { class: 'fl-t' }, h('h2', { text: t('floor' + f) }), h('small', { text: t('floor' + f + 'Sub') })), extra || null);
+      h('div', { class: 'fl-t' }, h('h2', { text: t('floor' + f) }), t('floor' + f + 'Sub') ? h('small', { text: t('floor' + f + 'Sub') }) : null), extra || null);
   }
   function grid(cards, small) {
     var n = cards.length;
+    if (small === 'xs') return h('div', { class: 'grid grid-sm grid-xs', style: '--dc:' + cols(n, 10, 8) + ';--tc:' + cols(n, 6, 5) }, cards);
     return h('div', { class: 'grid' + (small ? ' grid-sm' : ''), style: small ? '--dc:' + cols(n, 8, 6) + ';--tc:' + cols(n, 5, 4) : '--dc:' + cols(n, 6, 4) + ';--tc:' + cols(n, 4, 3) }, cards);
   }
   function floorsOf(c, box) {
@@ -1144,21 +1147,25 @@
     if (f3.length) box.appendChild(h('section', { class: 'floor floor-3', id: 'floor-3-' + c.id }, floorHead(3), grid(f3.map(function (rr) { return card(c, rr.r, 3); }))));
     if (f1.length) {
       var withDl = f1.filter(function (rr) { return !!rr.latest.dl; }).length;
+      // 14.12 (Павел): две вкладки — «Naujausi» (клиент ещё не скачал) и «Atsisiųsta»; миниатюры мельче
+      var fresh = f1.filter(function (rr) { return !reelInfo(rr).dl; }), got = f1.filter(function (rr) { return !!reelInfo(rr).dl; });
+      var tabKey = 'tab1|' + c.id, tab = S.open[tabKey] || (fresh.length ? 'fresh' : 'dl');
+      var tabBtn = function (k, n) {
+        return h('button', { type: 'button', id: 'tab1-' + k + '-' + c.id, 'aria-pressed': String(tab === k), onclick: keepScroll(function () { S.open[tabKey] = k; renderList(); }) }, t(k === 'fresh' ? 'tabFresh' : 'tabDl') + ' · ' + n);
+      };
+      var shown = tab === 'fresh' ? fresh : got;
       var d1 = foldable('ready|' + c.id, h('details', { class: 'floor floor-1 ready-fold', id: 'floor-1-' + c.id },
         h('summary', null, floorHead(1, h('span', { class: 'chip seen count', text: String(f1.length) }))),
-        withDl ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn ghost sm dl-all', id: 'dl-all', onclick: dlAllSheet }, h('span', { class: 'dl-i', 'aria-hidden': 'true' }), t('downloadAll'))) : null,
-        grid(f1.map(function (rr) { return card(c, rr.r, 1); }), true)));
+        h('div', { class: 'row tabs1' }, h('div', { class: 'seg' }, tabBtn('fresh', fresh.length), tabBtn('dl', got.length)),
+          withDl ? h('button', { type: 'button', class: 'btn ghost sm dl-all', id: 'dl-all', onclick: dlAllSheet }, h('span', { class: 'dl-i', 'aria-hidden': 'true' }), t('downloadAll')) : null),
+        shown.length ? grid(shown.map(function (rr) { return card(c, rr.r, 1); }), 'xs') : null));
       if (!f2.length && !f3.length && S.open['ready|' + c.id] === undefined) d1.open = true; // ждать нечего — готовые сразу видны
       box.appendChild(d1);
     }
-    if (f4.length || old.length) {
+    if (f4.length) { // 14.12: «Ankstesnės versijos» убраны (Павел)
       box.appendChild(foldable('arch|' + c.id, h('details', { class: 'floor floor-4 archive', id: 'floor-4-' + c.id },
-        h('summary', null, floorHead(4, h('span', { class: 'chip seen count', text: String(f4.length + old.length) }))),
-        f4.length ? grid(f4.map(function (rr) { return card(c, rr.r, 4); })) : null,
-        old.length ? h('div', { class: 'old-vers' }, h('h3', { text: t('oldVersionsH') }),
-          h('ul', null, old.map(function (x) {
-            return h('li', null, h('button', { type: 'button', class: 'linkbtn', 'data-ov': x.v.id, onclick: function () { openReel(c.id, x.rr.r.id, x.v.id); } }, x.rr.r.title + ' · ' + x.v.label));
-          }))) : null)));
+        h('summary', null, floorHead(4, h('span', { class: 'chip seen count', text: String(f4.length) }))),
+        f4.length ? grid(f4.map(function (rr) { return card(c, rr.r, 4); }), 'xs') : null)));
     }
   }
   function renderList() {
@@ -1245,7 +1252,10 @@
       re ? h('span', { class: 'react-mk ' + re, text: re === 'like' ? t('likeShort') : t('dislikeShort') }) : null,
       h('span', { class: 'vtag', text: v.label }),
       v.duration && floor !== 1 ? h('span', { class: 'dur', text: fmtT(v.duration) }) : null);
-    return h('button', { type: 'button', class: 'card' + (floor === 1 ? ' sm' : ''), id: 'card-' + r.id, 'data-state': st, 'data-floor': String(floor), onclick: function () { openReel(c.id, r.id); } },
+    // 14.12 (Павел): клиент ещё не смотрел — аккуратная обводка и точка (этажи 2 и 3)
+    var unseen = st === 'new' && (floor === 2 || floor === 3);
+    if (unseen && !badge) thumb.appendChild(mark('new'));
+    return h('button', { type: 'button', class: 'card' + (floor === 1 ? ' sm' : '') + (unseen ? ' is-unseen' : ''), id: 'card-' + r.id, 'data-state': st, 'data-floor': String(floor), onclick: function () { openReel(c.id, r.id); } },
       thumb, h('span', { class: 'ct', text: r.title }), meta);
   }
   function frameThumb(src) {
