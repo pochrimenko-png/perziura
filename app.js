@@ -1009,7 +1009,7 @@
       : h('button', { type: 'button', class: 'brand', id: 'brand', onclick: goList, 'aria-label': '9×16 peržiūra' },
           h('span', { class: 'mark' }), h('span', { class: 'bt', text: '9×16' }), h('span', { class: 'bp', text: t('review') }));
     var who = h('span', { class: 'who' });
-    if (S.mode === 'team') add(who, ['9×16', h('span', { class: 'tm', text: t('team') })]);
+    if (S.mode === 'team') add(who, [h('span', { class: 'tm', text: t('team') })]); // 14.12: без второго «9×16» — на телефоне шапка налезала
     else if (S.clients[0]) {
       // с логотипом клиента: в плеере — логотип вместо имени; в списке — ничего (логотип уже крупно на странице)
       var hasLogo = !!(S.brand && S.brand.logo);
@@ -1139,14 +1139,18 @@
     var many = !isClient() && S.clients.length > 1;
     if (many) box.appendChild(h('h2', { class: 'client-h', text: c.name }));
     var f1 = floorReels(c, 1), f2 = floorReels(c, 2), f3 = floorReels(c, 3), f4 = floorReels(c, 4), old = oldVersions(c);
-    if (f1.length) {
-      var withDl = f1.filter(function (rr) { return !!rr.latest.dl; }).length;
-      box.appendChild(h('section', { class: 'floor floor-1', id: 'floor-1-' + c.id }, floorHead(1,
-        withDl ? h('button', { type: 'button', class: 'btn ghost sm dl-all', id: 'dl-all', onclick: dlAllSheet }, h('span', { class: 'dl-i', 'aria-hidden': 'true' }), t('downloadAll')) : null),
-        grid(f1.map(function (rr) { return card(c, rr.r, 1); }), true)));
-    }
+    // 14.12 (Павел «да»): сверху то, что ждёт решения (этажи 2 и 3); готовые — свёрнутой полоской ниже
     if (f2.length) box.appendChild(h('section', { class: 'floor floor-2', id: 'floor-2-' + c.id }, floorHead(2), grid(f2.map(function (rr) { return card(c, rr.r, 2); }))));
     if (f3.length) box.appendChild(h('section', { class: 'floor floor-3', id: 'floor-3-' + c.id }, floorHead(3), grid(f3.map(function (rr) { return card(c, rr.r, 3); }))));
+    if (f1.length) {
+      var withDl = f1.filter(function (rr) { return !!rr.latest.dl; }).length;
+      var d1 = foldable('ready|' + c.id, h('details', { class: 'floor floor-1 ready-fold', id: 'floor-1-' + c.id },
+        h('summary', null, floorHead(1, h('span', { class: 'chip seen count', text: String(f1.length) }))),
+        withDl ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn ghost sm dl-all', id: 'dl-all', onclick: dlAllSheet }, h('span', { class: 'dl-i', 'aria-hidden': 'true' }), t('downloadAll'))) : null,
+        grid(f1.map(function (rr) { return card(c, rr.r, 1); }), true)));
+      if (!f2.length && !f3.length && S.open['ready|' + c.id] === undefined) d1.open = true; // ждать нечего — готовые сразу видны
+      box.appendChild(d1);
+    }
     if (f4.length || old.length) {
       box.appendChild(foldable('arch|' + c.id, h('details', { class: 'floor floor-4 archive', id: 'floor-4-' + c.id },
         h('summary', null, floorHead(4, h('span', { class: 'chip seen count', text: String(f4.length + old.length) }))),
