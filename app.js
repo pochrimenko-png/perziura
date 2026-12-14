@@ -11,6 +11,9 @@
   var KD = window.KAB_DATA, LS = KD.LS;
   var EMBED = window.KAB_EMBED || null;
   var noop = function () {};
+  // 15.12 Павел: всегда тёмно-серая тема (графит), на любом телефоне
+  document.documentElement.setAttribute('data-theme', 'dark');
+  Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (m) { m.setAttribute('content', '#1f1f22'); });
   var UPNEXT_MS = 5000;
 
   // ---------------- тексты LT / EN ----------------
@@ -163,9 +166,9 @@
       dirb: 'Dirbtuvės',
       // 27.11: этажи
       tabFresh: 'Naujausi', tabDl: 'Atsisiųsta',
-      floor1: 'Paruošta', floor1Sub: 'Patvirtinta – galite siųsti ir atsisiųsti maksimalia kokybe.',
+      floor1: 'Paruošta', floor1Sub: '' /* 15.12 Павел: повтор убран */,
       floor2: 'Peržiūrėkite ir patvirtinkite', floor2Sub: '', // 14.12 Павел: пояснение не нужно
-      floor3: 'Juodraštiniai montažai', floor3Sub: 'Nauji montažai: patinka ar ne, ir trumpas komentaras.',
+      floor3: 'Juodraštiniai montažai', floor3Sub: '',
       floor4: 'Archyvas', floor4Sub: '',
       oldVersionsH: 'Ankstesnės versijos',
       rounds: function (n) { return 'pataisyta ' + n + ' ' + ltPl(n, 'kartą', 'kartus', 'kartų'); },
@@ -341,9 +344,9 @@
       rulesAutoH: 'Subtitles and cover',
       dirb: 'Workshop',
       tabFresh: 'Latest', tabDl: 'Downloaded',
-      floor1: 'Ready', floor1Sub: 'Approved – you can share and download in max quality.',
+      floor1: 'Ready', floor1Sub: '',
       floor2: 'Review and approve', floor2Sub: '',
-      floor3: 'Draft edits', floor3Sub: 'New edits: like or not, and a short comment.',
+      floor3: 'Draft edits', floor3Sub: '',
       floor4: 'Archive', floor4Sub: '',
       oldVersionsH: 'Earlier versions',
       rounds: function (n) { return 'corrected ' + n + (n === 1 ? ' time' : ' times'); },
@@ -1207,7 +1210,6 @@
     var noHd = ready.filter(function (rr) { return !rr.latest.dl; });
     var reqs = S.clients.filter(function (c) { var s = subsOf(c); return s && s.req; });
     return h('section', { class: 'hero' },
-      h('p', { class: 'eyebrow', text: t('teamEyebrow') }),
       h('h1', { text: t('teamTitle') }),
       h('div', { class: 'stats' },
         h('span', { class: 'stat' + (un.length ? ' hot' : '') }, h('b', { text: String(un.length) }), t('sUnanswered')),
@@ -1232,7 +1234,6 @@
     var rn = S.notes.filter(function (n) { return n.client_id === c.id && n.reel_id === r.id; });
     var nv = rn.filter(function (n) { return n.version_id === v.id; }).length;
     var parts = [];
-    if (floor === 2 && r.versions.length > 1) parts.push(t('rounds', r.versions.length - 1));
     if (nv) parts.push(t('nNotes', nv));
     if (!isClient()) {
       var un = rn.filter(unanswered).length;
@@ -1507,7 +1508,7 @@
     if (!vr || !E.side) return;
     var f = floorOf(vr.rr);
     E.phead.textContent = '';
-    E.phead.append(h('p', { class: 'eyebrow', text: (isClient() ? '' : vr.c.name + ' · ') + (f ? t('floor' + f) : t('dirb')) }), h('h1', { id: 'reel-title', text: vr.r.title }));
+    add(E.phead, [isClient() ? null : h('p', { class: 'eyebrow', text: vr.c.name + ' · ' + (f ? t('floor' + f) : t('dirb')) }), h('h1', { id: 'reel-title', text: vr.r.title })]);
     add(E.phead, [variantsRow(vr), changesBox(vr), f === 1 && vr.latest ? dlRow(vr) : null]);
     E.side.textContent = '';
     // без линии этапов и без правил (Павел 27.11: правила — только на главной, внизу)
@@ -1603,7 +1604,7 @@
     var info = reelInfo(vr.rr);
     if (info.newVer) {
       box.append(h('div', { class: 'newver', id: 'newver' }, h('p', { class: 'vt', text: t('newVersionLine', vr.v.label) }),
-        info.prevDecided ? h('p', { class: 'vs', text: t('oldDecisionLine', info.prevDecided.label) }) : null));
+        null));
     }
     if (s.decision === 'changes') {
       box.append(h('div', { class: 'verdict changes', id: 'verdict' },
@@ -1617,8 +1618,7 @@
     }
     box.append(h('div', { class: 'decide' },
       h('button', { type: 'button', class: 'btn ok', id: 'btn-approve', onclick: function () { decide('approved'); } }, t('approve')),
-      h('button', { type: 'button', class: 'btn chg', id: 'btn-changes', onclick: function () { decide('changes'); } }, t('needChanges'))),
-      h('p', { class: 'decide-sub', text: t('approveSub') }));
+      h('button', { type: 'button', class: 'btn chg', id: 'btn-changes', onclick: function () { decide('changes'); } }, t('needChanges'))));
     return box;
   }
   function teamStatusPanel(vr) {
