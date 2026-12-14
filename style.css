@@ -675,3 +675,5 @@ details.ready-fold .row { margin-bottom: 14px; }
 .samples.mini .sample { font-size: 12px; }
 .samples.mini .react { grid-template-columns: 1fr; gap: 4px; }
 .samples.mini .react .btn { min-height: 30px; font-size: 12px; }
+/* 14.12 (Павел): цифры этажей путают — убраны */
+.floor-h .fl-n { display: none; }
