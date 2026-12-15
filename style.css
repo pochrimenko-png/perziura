@@ -696,3 +696,17 @@ details.ready-fold .row { margin-bottom: 14px; }
   .hero { padding-block: 28px 18px; }
   .has-brand-font .hero h1 { font-size: 48px; max-width: none; }
 }
+/* 15.12 (Павел): статусы клиента на карточке — 🔵 nežiūrėta · vN, 🟡 redaguojama, 🟢 patvirtinta */
+.chip.st { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.chip.st.unseen { background: #2f7cf6; color: #ffffff; }
+.chip.st.editing { background: #ffcc1f; color: #1a1608; }
+.chip.st.editing::before { display: none; } /* вместо точки — 🛠 в тексте */
+.chip.st.approved { background: #2b9a58; color: #ffffff; }
+.chip.st.approved::before { content: "✓"; width: auto; height: auto; border-radius: 0; background: none; font-weight: 800; } /* ✓ вместо точки (Павел 15.12) */
+.card.sm .thumb .chip.st { left: 5px; top: 5px; max-width: calc(100% - 10px); font-size: 10px; padding: 4px 6px; letter-spacing: -0.02em; }
+.card.sm .thumb .chip.st { gap: 3px; }
+.card.sm .thumb .chip.st:not(.approved)::before { display: none; }
+.card.is-unseen .thumb:has(.chip.st.unseen) { outline-color: #2f7cf6; }
+.thumb:has(.chip.st.unseen) .vtag { display: none; } /* версия уже в синей плашке — без повтора */
+.card.sm .thumb .chip.st.approved { font-size: 0; gap: 0; padding: 4px 6px; } /* мини: только ✓ — «Patvirtinote» не влезает в 80 px */
+.card.sm .thumb .chip.st.approved::before { font-size: 11px; }

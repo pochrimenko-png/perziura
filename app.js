@@ -38,6 +38,8 @@
       sUnanswered: 'Neatsakytos pastabos', sWaiting: 'Laukia kliento', sChanges: 'Reikia pataisymų', sApproved: 'Patvirtinta',
       openUnanswered: 'Atidaryti pirmą neatsakytą',
       chip_new: 'Nauja', chip_seen: 'Peržiūrėta', chip_changes: 'Reikia pataisymų', chip_approved: 'Patvirtinta', chip_new_team: 'Nežiūrėta',
+      // 15.12 (Павел): статусы клиента на карточке — 🔵 nežiūrėta · vN, 🟡 🛠 redaguojame (слово Павла 15.12: «мы уже делаем»), 🟢 patvirtinta
+      st_unseen: function (l) { return 'Laukia jūsų' + (l ? ' · ' + l : ''); }, st_editing: '🛠 Redaguojame', st_approved: 'Patvirtinote', // голосом студии к клиенту (Павел 15.12): точка / 🛠 / ✓
       nNotes: function (n) { return n + ' ' + ltPl(n, 'pastaba', 'pastabos', 'pastabų'); },
       nVersions: function (n) { return n + ' ' + ltPl(n, 'variantas', 'variantai', 'variantų'); },
       nUnanswered: function (n) { return n + ' ' + ltPl(n, 'neatsakyta', 'neatsakytos', 'neatsakytų'); },
@@ -63,7 +65,7 @@
       approve: 'Viskas gerai',
       needChanges: 'Reikia pataisymų',
       approvedT: 'Patvirtinta',
-      changesT: 'Reikia pataisymų',
+      changesT: 'Redaguojame',
       changesSub: 'Pataisysime pagal jūsų pastabas ir naują variantą įkelsime čia.',
       byWhen: function (who, when) { return (who ? who + ', ' : '') + when; },
       undo: 'Atšaukti',
@@ -73,7 +75,7 @@
       seenLine: function (who, when, pct) { return 'Peržiūrėjo' + (who ? ' ' + who : '') + ', ' + when + (pct ? ' · ' + pct + ' %' : ''); },
       notSeenLine: 'Klientas dar nežiūrėjo iki galo',
       approvedLine: function (who, when) { return 'Patvirtino' + (who ? ' ' + who : '') + ', ' + when; },
-      changesLine: function (who, when) { return 'Reikia pataisymų: ' + (who ? who + ', ' : '') + when; },
+      changesLine: function (who, when) { return 'Prašyta pataisymų: ' + (who ? who + ', ' : '') + when; },
       noDecisionLine: 'Sprendimo dar nėra',
       notes: 'Pastabos',
       notesEmpty: 'Pastabų dar nėra.',
@@ -219,6 +221,7 @@
       sUnanswered: 'Unanswered notes', sWaiting: 'Waiting for client', sChanges: 'Needs changes', sApproved: 'Approved',
       openUnanswered: 'Open first unanswered',
       chip_new: 'New', chip_seen: 'Viewed', chip_changes: 'Needs changes', chip_approved: 'Approved', chip_new_team: 'Not viewed',
+      st_unseen: function (l) { return 'Waiting for you' + (l ? ' · ' + l : ''); }, st_editing: '🛠 In progress', st_approved: 'You approved',
       nNotes: function (n) { return n + (n === 1 ? ' note' : ' notes'); },
       nVersions: function (n) { return n + (n === 1 ? ' version' : ' versions'); },
       nUnanswered: function (n) { return n + ' unanswered'; },
@@ -244,7 +247,7 @@
       approve: 'All good',
       needChanges: 'Needs changes',
       approvedT: 'Approved',
-      changesT: 'Needs changes',
+      changesT: 'In progress',
       changesSub: 'We will make the changes from your notes and upload a new version right here.',
       byWhen: function (who, when) { return (who ? who + ', ' : '') + when; },
       undo: 'Undo',
@@ -1099,6 +1102,7 @@
     var key = st === 'new' && !isClient() ? 'chip_new_team' : 'chip_' + st;
     return h('span', { class: 'chip ' + st, text: t(key) });
   }
+  function stChip(cls, text) { return h('span', { class: 'chip st ' + cls, text: text }); }
   // клиенту на обложке — только значок «просмотрено / не просмотрено» (точка или галочка), без слов; слово — для читалок и в подсказке
   function mark(st) {
     return h('span', { class: 'mk ' + st, role: 'img', 'aria-label': t('chip_' + st), title: t('chip_' + st) });
@@ -1246,7 +1250,10 @@
     // обложка: картинка из каталога; если её нет — кадр из самого ролика поверх подложки с номером версии
     var cover = v.poster ? h('img', { src: v.poster, alt: '', loading: 'lazy', decoding: 'async' }) : [h('span', { class: 'tile', text: v.label || '9×16' }), frameThumb(v.src)];
     // «Neperžiūrėta» / «Nauja» не показываем (Павел 27.11): непросмотренное и так стоит на этаже 2; остаются «Reikia pataisymų» и версия
-    var badge = floor === 2 && st === 'changes' ? chip('changes') : floor === 1 ? h('span', { class: 'mk approved', role: 'img', 'aria-label': t('chip_approved'), title: t('chip_approved') }) : null;
+    // 15.12 (Павел): клиенту — три статуса словами: 🔵 «Laukia jūsų · vN», 🟡 «🛠 Redaguojame», 🟢 «✓ Patvirtinote»; «Reikia pataisymų» — только команде
+    var badge;
+    if (isClient()) badge = floor === 1 ? stChip('approved', t('st_approved')) : floor === 2 && st === 'changes' ? stChip('editing', t('st_editing')) : floor === 2 && st === 'new' ? stChip('unseen', t('st_unseen', v.label)) : null;
+    else badge = floor === 2 && st === 'changes' ? chip('changes') : floor === 1 ? h('span', { class: 'mk approved', role: 'img', 'aria-label': t('chip_approved'), title: t('chip_approved') }) : null;
     var thumb = h('span', { class: 'thumb' }, cover,
       floor === 1 ? null : h('span', { class: 'play', 'aria-hidden': 'true' }),
       badge,
