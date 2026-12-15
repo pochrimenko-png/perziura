@@ -85,6 +85,7 @@
     }
     if (!db.subtitles) db.subtitles = {}; // демо, начатое до 27.11
     if (!db.reactions) db.reactions = [];
+    if (!db.taisymai) db.taisymai = {}; // «Siųsti taisyti» (15.12)
     return db;
   };
   LocalBackend.prototype._save = function (db) { LS.set(this.key, JSON.stringify(db)); };
@@ -103,7 +104,7 @@
     var mark = function (n) { var x = clone(n); x.mine = !!(dev && x.device === dev); delete x.device; return x; };
     return delay(60).then(function () {
       if (self._isAdmin(auth)) {
-        return { mode: 'team', clients: (self.m.clients || []).map(function (c) { return stripClient(c, true, db.subtitles[c.id] || null); }), notes: db.notes.map(mark), statuses: clone(db.statuses), reactions: clone(db.reactions) };
+        return { mode: 'team', clients: (self.m.clients || []).map(function (c) { return stripClient(c, true, db.subtitles[c.id] || null); }), notes: db.notes.map(mark), statuses: clone(db.statuses), reactions: clone(db.reactions), taisymai: Object.keys(db.taisymai).map(function (k) { return clone(db.taisymai[k]); }) };
       }
       var c = self._client(auth);
       if (!c) return { error: 'bad_token' };
@@ -143,7 +144,7 @@
     if (!n) return Promise.resolve(true);
     var own = n.device && n.device === auth.device && !n.reply && self._allowed(auth, n.client_id);
     if (!admin && !own) return Promise.reject(new Error('forbidden'));
-    db.notes = db.notes.filter(function (x) { return x.id !== id; }); this._save(db);
+    db.notes = db.notes.filter(function (x) { return x.id !== id; }); delete db.taisymai[id]; this._save(db);
     return delay(60).then(function () { return true; });
   };
   LocalBackend.prototype.setStatus = function (auth, clientId, reelId, versionId, patch) {
@@ -230,6 +231,33 @@
   LocalBackend.prototype.setFixed = function (auth, id, fixed) {
     return this._adminNote(auth, id, function (n) { n.fixed = !!fixed; n.fixed_at = fixed ? now() : null; });
   };
+  // «Siųsti taisyti» — как kab_admin_taisyti / kab_admin_taisyti_atsaukti (migracija-2026-12-15-taisymai.sql)
+  LocalBackend.prototype.sendFix = function (auth, ids, comment, by) {
+    if (!this._isAdmin(auth)) return Promise.reject(new Error('forbidden'));
+    var db = this._db(), batch = uuid();
+    ids = (ids || []).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    var ns = db.notes.filter(function (n) { return ids.indexOf(n.id) >= 0; });
+    if (!ids.length || ids.length > 30) return Promise.reject(new Error('bad_count'));
+    if (ns.length !== ids.length) return Promise.reject(new Error('no_note'));
+    if (ns.some(function (n) { return n.side !== 'client'; })) return Promise.reject(new Error('not_client_note'));
+    if (ns.some(function (n) { return n.client_id !== ns[0].client_id || n.reel_id !== ns[0].reel_id; })) return Promise.reject(new Error('one_reel'));
+    var c = String(comment || '').trim().slice(0, 1000) || null, b = String(by || '').trim().slice(0, 80) || null;
+    ns.forEach(function (n) {
+      var old = db.taisymai[n.id];
+      if (old && !old.done_at) return; // открытое не трогаем
+      db.taisymai[n.id] = { note_id: n.id, client_id: n.client_id, batch: batch, comment: c, sent_by: b, sent_at: now(), taken_at: null, taken_by: null, done_at: null, done_text: null, done_version: null, done_by: null };
+    });
+    this._save(db);
+    var out = ids.map(function (id) { return clone(db.taisymai[id]); });
+    return delay(90).then(function () { return { ok: true, batch: batch, taisymai: out }; });
+  };
+  LocalBackend.prototype.cancelFix = function (auth, id) {
+    if (!this._isAdmin(auth)) return Promise.reject(new Error('forbidden'));
+    var db = this._db(), x = db.taisymai[id];
+    if (x && (x.taken_at || x.done_at)) return Promise.reject(new Error('taken'));
+    delete db.taisymai[id]; this._save(db);
+    return delay(60).then(function () { return { ok: true }; });
+  };
 
   // ---------------- supabase ----------------
   function SupabaseBackend(url, key) {
@@ -296,6 +324,15 @@
   };
   SupabaseBackend.prototype.setFixed = function (auth, id, fixed) {
     return this.rpc('kab_admin_fixed', { p_token: auth.token, p_note_id: id, p_fixed: !!fixed });
+  };
+  // migracija-2026-12-15-taisymai.sql: «Siųsti taisyti» — только ссылка команды
+  SupabaseBackend.prototype.sendFix = function (auth, ids, comment, by) {
+    if (auth.kind !== 'admin') return Promise.reject(new Error('forbidden'));
+    return this.rpc('kab_admin_taisyti', { p_token: auth.token, p_note_ids: ids, p_comment: comment || '', p_by: by || '' });
+  };
+  SupabaseBackend.prototype.cancelFix = function (auth, id) {
+    if (auth.kind !== 'admin') return Promise.reject(new Error('forbidden'));
+    return this.rpc('kab_admin_taisyti_atsaukti', { p_token: auth.token, p_note_id: id });
   };
 
   window.KAB_DATA = {

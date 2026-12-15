@@ -90,6 +90,11 @@
       teamName: '9×16',
       reply: 'Atsakyti', editReply: 'Keisti atsakymą', replyPh: 'Atsakymas klientui…',
       markFixed: 'Pažymėti: pataisyta', unmarkFixed: 'Grąžinti: nepataisyta',
+      fixSend: 'Siųsti taisyti', fixPick: 'Įtraukti', fixHint: 'Pažymėkite ir kitas šio vaizdo pastabas, jei taisyti kartu. Klientas to nemato.',
+      fixCommentPh: 'Patikslinimas (neprivaloma)', fixGo: function (n) { return 'Siųsti (' + n + ')'; },
+      fixSentToast: function (n) { return n > 1 ? 'Išsiųsta taisyti: ' + n : 'Išsiųsta taisyti'; },
+      fixSent: 'Išsiųsta taisyti', fixTaken: 'Taisoma', fixDone: 'Padaryta', fixUndo: 'Atšaukti', fixUndone: 'Atšaukta',
+      fixTooLate: 'Jau taisoma – atšaukti nebegalima.',
       noteAt: 'Pastaba ties',
       generalNote: 'Bendra pastaba',
       whatToChange: 'Ką reikėtų pakeisti?',
@@ -272,6 +277,11 @@
       teamName: '9×16',
       reply: 'Reply', editReply: 'Edit reply', replyPh: 'Reply to the client…',
       markFixed: 'Mark as fixed', unmarkFixed: 'Mark as not fixed',
+      fixSend: 'Send to fix', fixPick: 'Include', fixHint: 'Tick other notes on this video to fix them together. The client does not see this.',
+      fixCommentPh: 'Clarification (optional)', fixGo: function (n) { return 'Send (' + n + ')'; },
+      fixSentToast: function (n) { return n > 1 ? 'Sent to fix: ' + n : 'Sent to fix'; },
+      fixSent: 'Sent to fix', fixTaken: 'Fixing', fixDone: 'Done', fixUndo: 'Undo', fixUndone: 'Undone',
+      fixTooLate: 'Already being fixed – too late to undo.',
       noteAt: 'Note at',
       generalNote: 'General note',
       whatToChange: 'What should we change?',
@@ -981,6 +991,9 @@
     (d.statuses || []).forEach(function (s) { S.st[s.client_id + '|' + s.version_id] = s; });
     S.reactions = {};
     (d.reactions || []).forEach(function (x) { if (x && x.reaction) S.reactions[x.client_id + '|' + x.item_id] = x; });
+    // «Siųsti taisyti» — только у команды (kab_admin_state), клиенту не приходит
+    S.taisymai = {};
+    (d.taisymai || []).forEach(function (x) { if (x && x.note_id) S.taisymai[x.note_id] = x; });
     index();
     S.name = LS.get(nameKey()) || '';
     var c = S.clients[0];
@@ -1513,6 +1526,7 @@
   function renderSide() {
     var vr = curRef();
     if (!vr || !E.side) return;
+    if (S.editing === 'fix' && (!S.fix || S.fix.vid !== S.vid)) stopFix(); // ушли на другой вариант — выбор правок снят
     var f = floorOf(vr.rr);
     E.phead.textContent = '';
     add(E.phead, [isClient() ? null : h('p', { class: 'eyebrow', text: vr.c.name + ' · ' + (f ? t('floor' + f) : t('dirb')) }), h('h1', { id: 'reel-title', text: vr.r.title })]);
@@ -1679,10 +1693,16 @@
         h('p', { text: n.reply })));
     }
     if (!isClient()) {
-      if (S.editing === n.id) body.append(replyEditor(n));
+      var fx = S.taisymai && S.taisymai[n.id];
+      if (fx) body.append(fixLine(fx));
+      if (fixMode()) {
+        if (S.fix.anchor === n.id) body.append(fixComposer());
+        else if (fixable(n) && n.client_id === S.fix.cid && n.reel_id === S.fix.rid) body.append(fixPick(n));
+      } else if (S.editing === n.id) body.append(replyEditor(n));
       else body.append(h('div', { class: 'adm' },
         h('button', { type: 'button', class: 'btn ghost sm', 'data-act': 'reply', onclick: function () { S.editing = n.id; renderSide(); } }, n.reply ? t('editReply') : t('reply')),
-        h('button', { type: 'button', class: 'btn ghost sm', 'data-act': 'fixed', onclick: function (e) { toggleFixed(n, e.currentTarget); } }, n.fixed ? t('unmarkFixed') : t('markFixed'))));
+        h('button', { type: 'button', class: 'btn ghost sm', 'data-act': 'fixed', onclick: function (e) { toggleFixed(n, e.currentTarget); } }, n.fixed ? t('unmarkFixed') : t('markFixed')),
+        fixable(n) ? h('button', { type: 'button', class: 'btn ghost sm', 'data-act': 'fix', onclick: function () { startFix(n); } }, t('fixSend')) : null));
     }
     return h('li', { class: 'note' + (n.fixed ? ' fixed' : ''), id: 'n-' + n.id, 'data-t': n.t == null ? '' : String(n.t) }, tc, body);
   }
@@ -1728,6 +1748,73 @@
     S.backend.setFixed(S.auth, n.id, !n.fixed).then(function (x) {
       replaceNote(x); renderSide(); renderTrack();
     }).catch(function () { btn.disabled = false; toast(t('err')); });
+  }
+  // ---------------- «Siųsti taisyti»: замечание клиента → очередь правок (kab_taisymai, только команда) ----------------
+  // Нажал — режим выбора: галочки на других замечаниях клиента к этому же ролику, уточнение, «Siųsti (N)».
+  // S.editing = 'fix' держит опрос (load) и не даёт перерисовке съесть набранное.
+  function fixMode() { return S.editing === 'fix' && !!S.fix; }
+  function fixOpen(id) { var x = S.taisymai && S.taisymai[id]; return !!(x && !x.done_at); }
+  function fixable(n) { return n.side === 'client' && !fixOpen(n.id); }
+  function fixCount() { return Object.keys(S.fix.ids).filter(function (k) { return S.fix.ids[k]; }).length; }
+  function startFix(n) {
+    S.editing = 'fix';
+    S.fix = { anchor: n.id, cid: n.client_id, rid: n.reel_id, vid: S.vid, ids: {}, comment: '' };
+    S.fix.ids[n.id] = true;
+    renderSide();
+    var box = document.getElementById('fix-box');
+    if (box && box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
+  }
+  function stopFix() { if (S.editing === 'fix') S.editing = null; S.fix = null; }
+  function fixPick(n) {
+    var cb = h('input', { type: 'checkbox', 'data-act': 'fix-pick', checked: !!S.fix.ids[n.id] });
+    cb.addEventListener('change', function () {
+      S.fix.ids[n.id] = cb.checked;
+      var go = document.getElementById('fix-go');
+      if (go) { go.textContent = t('fixGo', fixCount()); go.disabled = !fixCount(); }
+    });
+    return h('label', { class: 'fixpick' }, cb, h('span', { text: t('fixPick') }));
+  }
+  function fixComposer() {
+    var ta = h('textarea', { id: 'fix-text', rows: 2, maxlength: 1000, placeholder: t('fixCommentPh') });
+    ta.value = S.fix.comment || '';
+    ta.addEventListener('input', function () { if (S.fix) S.fix.comment = ta.value; });
+    var go = h('button', { type: 'button', class: 'btn primary sm', id: 'fix-go' }, t('fixGo', fixCount()));
+    var cancel = h('button', { type: 'button', class: 'btn ghost sm', id: 'fix-cancel', onclick: function () { stopFix(); renderSide(); } }, t('cancel'));
+    go.addEventListener('click', function () {
+      withName(function () {
+        if (!fixMode()) return;
+        var ids = Object.keys(S.fix.ids).filter(function (k) { return S.fix.ids[k]; });
+        if (!ids.length) return;
+        go.disabled = true; go.textContent = t('saving');
+        S.backend.sendFix(S.auth, ids, S.fix.comment || '', S.name).then(function (r) {
+          ((r && r.taisymai) || []).forEach(function (x) { S.taisymai[x.note_id] = x; });
+          stopFix(); renderSide(); toast(t('fixSentToast', ids.length));
+        }).catch(function () { go.disabled = false; go.textContent = t('fixGo', ids.length); toast(t('err')); });
+      });
+    });
+    return h('div', { class: 'edit fixbox', id: 'fix-box' }, h('p', { class: 'fh', text: t('fixHint') }), ta, h('div', { class: 'adm' }, go, cancel));
+  }
+  function fixLine(fx) {
+    var st = fx.done_at ? 'done' : fx.taken_at ? 'taken' : 'sent';
+    var head = st === 'done' ? t('fixDone') + (fx.done_version ? ' · ' + fx.done_version : '') + ' · ' + fmtD(fx.done_at)
+      : st === 'taken' ? t('fixTaken') + ' · ' + fmtD(fx.taken_at)
+        : t('fixSent') + (fx.sent_by ? ' · ' + fx.sent_by : '') + ' · ' + fmtD(fx.sent_at);
+    var txt = st === 'done' ? fx.done_text : fx.comment;
+    var box = h('div', { class: 'fixq ' + st, 'data-fix': st }, h('p', { class: 'fk', text: head }), txt ? h('p', { class: 'fc', text: txt }) : null);
+    if (st === 'sent' && !fixMode()) {
+      var b = h('button', { type: 'button', class: 'linkbtn', 'data-act': 'fix-undo' }, t('fixUndo'));
+      b.addEventListener('click', function () {
+        b.disabled = true;
+        S.backend.cancelFix(S.auth, fx.note_id).then(function () {
+          delete S.taisymai[fx.note_id]; renderSide(); toast(t('fixUndone'));
+        }).catch(function (e) {
+          if (e && e.message === 'taken') { toast(t('fixTooLate')); load(true); }
+          else { b.disabled = false; toast(t('err')); }
+        });
+      });
+      box.append(b);
+    }
+    return box;
   }
   function glow(id) {
     var el = document.getElementById('n-' + id);

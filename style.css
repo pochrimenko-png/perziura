@@ -329,6 +329,18 @@ details.changes p { margin: 4px 0 0; padding: 13px 15px; border-radius: 14px; ba
 .rep p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 15px; }
 .fixmark { color: var(--ok); font-weight: 700; }
 .adm { display: flex; flex-wrap: wrap; gap: 6px; }
+/* «Siųsti taisyti» — видит только команда */
+.fixq { display: grid; gap: 2px; justify-items: start; padding: 8px 12px; border-radius: 12px; border-left: 3px solid var(--accent); background: var(--surface-2); font-size: 14px; }
+.fixq.done { border-left-color: var(--ok-solid); background: var(--ok-bg); }
+.fixq .fk { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink); }
+.fixq.done .fk { color: var(--ok); }
+.fixq .fc { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--ink); }
+.fixq .linkbtn { font-size: 13px; color: var(--ink-2); }
+.fixbox { padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line-2); }
+.fixbox .fh { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.fixbox textarea { min-height: 64px; }
+.fixpick { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line-2); font-size: 14px; font-weight: 600; cursor: pointer; justify-self: start; }
+.fixpick input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 .edit { display: grid; gap: 8px; }
 textarea, input[type="text"] { width: 100%; border: 1px solid var(--line-2); background: var(--bg); border-radius: 12px; padding: 12px 13px; font-size: 16px; line-height: 1.4; }
 textarea { min-height: 96px; resize: vertical; }
