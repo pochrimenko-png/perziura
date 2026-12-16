@@ -36,10 +36,11 @@
       teamEyebrow: '9×16 · komandos vaizdas',
       teamTitle: 'Klientų peržiūros',
       sUnanswered: 'Neatsakytos pastabos', sWaiting: 'Laukia kliento', sChanges: 'Reikia pataisymų', sApproved: 'Patvirtinta',
+      declinedSum: function (n) { return 'Netinka – aptarkime: ' + n; }, // 16.12 (Павел): клиент нажал «Netinka – aptarkime» — команде заметно, решает Павел
       openUnanswered: 'Atidaryti pirmą neatsakytą',
-      chip_new: 'Nauja', chip_seen: 'Peržiūrėta', chip_changes: 'Reikia pataisymų', chip_approved: 'Patvirtinta', chip_new_team: 'Nežiūrėta',
+      chip_new: 'Nauja', chip_seen: 'Peržiūrėta', chip_changes: 'Reikia pataisymų', chip_approved: 'Patvirtinta', chip_new_team: 'Nežiūrėta', chip_declined: 'Netinka – aptarkime',
       // 15.12 (Павел): статусы клиента на карточке — 🔵 nežiūrėta · vN, 🟡 🛠 redaguojame (слово Павла 15.12: «мы уже делаем»), 🟢 patvirtinta
-      st_unseen: function (l) { return 'Laukia jūsų' + (l ? ' · ' + l : ''); }, st_editing: '🛠 Redaguojame', st_approved: 'Patvirtinote', // голосом студии к клиенту (Павел 15.12): точка / 🛠 / ✓
+      st_unseen: function (l) { return 'Laukia jūsų' + (l ? ' · ' + l : ''); }, st_editing: '🛠 Redaguojame', st_approved: 'Patvirtinote', st_declined: 'Aptarsime', // голосом студии к клиенту (Павел 15.12): точка / 🛠 / ✓
       nNotes: function (n) { return n + ' ' + ltPl(n, 'pastaba', 'pastabos', 'pastabų'); },
       nVersions: function (n) { return n + ' ' + ltPl(n, 'variantas', 'variantai', 'variantų'); },
       nUnanswered: function (n) { return n + ' ' + ltPl(n, 'neatsakyta', 'neatsakytos', 'neatsakytų'); },
@@ -64,6 +65,9 @@
       noteBtn: 'Pastaba šioje vietoje',
       approve: 'Viskas gerai',
       needChanges: 'Reikia pataisymų',
+      decline: 'Netinka – aptarkime', // 16.12: «совсем не то, и непонятно, что исправить»
+      declinedT: 'Aptarsime',
+      declinedSub: 'Ačiū, kad pasakėte. Aptarsime, ką daryti toliau.',
       approvedT: 'Patvirtinta',
       changesT: 'Redaguojame',
       changesSub: 'Pataisysime pagal jūsų pastabas ir naują variantą įkelsime čia.',
@@ -76,6 +80,7 @@
       notSeenLine: 'Klientas dar nežiūrėjo iki galo',
       approvedLine: function (who, when) { return 'Patvirtino' + (who ? ' ' + who : '') + ', ' + when; },
       changesLine: function (who, when) { return 'Prašyta pataisymų: ' + (who ? who + ', ' : '') + when; },
+      declinedLine: function (who, when) { return 'Netinka – aptarkime: ' + (who ? who + ', ' : '') + when; },
       noDecisionLine: 'Sprendimo dar nėra',
       notes: 'Pastabos',
       notesEmpty: 'Pastabų dar nėra.',
@@ -98,6 +103,7 @@
       noteAt: 'Pastaba ties',
       generalNote: 'Bendra pastaba',
       whatToChange: 'Ką reikėtų pakeisti?',
+      whatNotRight: 'Kas netinka? (nebūtina)',
       nameLabel: 'Jūsų vardas',
       nameWhy: 'Kad žinotume, kas rašo. Paklausime tik vieną kartą.',
       namePh: 'Vardas',
@@ -110,6 +116,7 @@
       noteSaved: 'Pastaba išsaugota',
       approvedToast: 'Ačiū! Patvirtinta.',
       changesToast: 'Pažymėta. Pataisysime ir įkelsime naują variantą.',
+      declinedToast: 'Ačiū. Aptarsime.',
       undone: 'Sprendimas atšauktas',
       seenToast: 'Pažymėta: peržiūrėta',
       deleted: 'Pastaba ištrinta',
@@ -224,9 +231,10 @@
       teamEyebrow: '9×16 · team view',
       teamTitle: 'Client reviews',
       sUnanswered: 'Unanswered notes', sWaiting: 'Waiting for client', sChanges: 'Needs changes', sApproved: 'Approved',
+      declinedSum: function (n) { return "Not right – let's talk: " + n; },
       openUnanswered: 'Open first unanswered',
-      chip_new: 'New', chip_seen: 'Viewed', chip_changes: 'Needs changes', chip_approved: 'Approved', chip_new_team: 'Not viewed',
-      st_unseen: function (l) { return 'Waiting for you' + (l ? ' · ' + l : ''); }, st_editing: '🛠 In progress', st_approved: 'You approved',
+      chip_new: 'New', chip_seen: 'Viewed', chip_changes: 'Needs changes', chip_approved: 'Approved', chip_new_team: 'Not viewed', chip_declined: "Not right – let's talk",
+      st_unseen: function (l) { return 'Waiting for you' + (l ? ' · ' + l : ''); }, st_editing: '🛠 In progress', st_approved: 'You approved', st_declined: "Let's talk",
       nNotes: function (n) { return n + (n === 1 ? ' note' : ' notes'); },
       nVersions: function (n) { return n + (n === 1 ? ' version' : ' versions'); },
       nUnanswered: function (n) { return n + ' unanswered'; },
@@ -251,6 +259,9 @@
       noteBtn: 'Note at this moment',
       approve: 'All good',
       needChanges: 'Needs changes',
+      decline: "Not right – let's talk",
+      declinedT: "Let's talk",
+      declinedSub: 'Thanks for telling us. We will talk about what to do next.',
       approvedT: 'Approved',
       changesT: 'In progress',
       changesSub: 'We will make the changes from your notes and upload a new version right here.',
@@ -263,6 +274,7 @@
       notSeenLine: 'The client has not watched it to the end yet',
       approvedLine: function (who, when) { return 'Approved' + (who ? ' by ' + who : '') + ', ' + when; },
       changesLine: function (who, when) { return 'Needs changes: ' + (who ? who + ', ' : '') + when; },
+      declinedLine: function (who, when) { return "Not right – let's talk: " + (who ? who + ', ' : '') + when; },
       noDecisionLine: 'No decision yet',
       notes: 'Notes',
       notesEmpty: 'No notes yet.',
@@ -285,6 +297,7 @@
       noteAt: 'Note at',
       generalNote: 'General note',
       whatToChange: 'What should we change?',
+      whatNotRight: "What's not right? (optional)",
       nameLabel: 'Your name',
       nameWhy: 'So we know who wrote it. We only ask once.',
       namePh: 'Name',
@@ -297,6 +310,7 @@
       noteSaved: 'Note saved',
       approvedToast: 'Thank you! Approved.',
       changesToast: 'Noted. We will fix it and upload a new version.',
+      declinedToast: "Thanks. Let's talk.",
       undone: 'Decision undone',
       seenToast: 'Marked as viewed',
       deleted: 'Note deleted',
@@ -549,7 +563,7 @@
   function stOf(cid, vid) { return S.st[cid + '|' + vid] || null; }
   function vState(cid, vid) {
     var s = stOf(cid, vid) || {};
-    return s.decision === 'approved' ? 'approved' : s.decision === 'changes' ? 'changes' : s.seen_at ? 'seen' : 'new';
+    return s.decision === 'approved' ? 'approved' : s.decision === 'changes' ? 'changes' : s.decision === 'declined' ? 'declined' : s.seen_at ? 'seen' : 'new';
   }
   // ---------------- этаж ролика (Павел 27.11) ----------------
   // 0 — образцы «Dirbtuvės» (проект kind: 'animacijos'), 1 Paruošta, 2 Peržiūrėkite / patvirtinkite, 3 Juodraštiniai montažai, 4 Archyvas.
@@ -1217,8 +1231,8 @@
   }
   function heroTeam() {
     var rs = allReels().filter(function (rr) { return floorOf(rr) > 0; }), un = S.notes.filter(unanswered);
-    var cnt = { w: 0, c: 0, a: 0 };
-    rs.forEach(function (rr) { var f = floorOf(rr), s = vState(rr.c.id, rr.latest.id); if (f === 1) cnt.a++; else if (f === 2 && s === 'changes') cnt.c++; else if (f === 2) cnt.w++; });
+    var cnt = { w: 0, c: 0, a: 0, d: [] };
+    rs.forEach(function (rr) { var f = floorOf(rr), s = vState(rr.c.id, rr.latest.id); if (f === 1) cnt.a++; else if (f === 2 && s === 'changes') cnt.c++; else if (f === 2 && s === 'declined') cnt.d.push(rr); else if (f === 2) cnt.w++; });
     var first = un.slice().sort(function (a, b) { return String(a.created_at).localeCompare(String(b.created_at)); })[0];
     // «atsisiųsta X iš Y»: среди готовых (этаж 1) — клиент скачал текущую версию
     var ready = rs.filter(function (rr) { return floorOf(rr) === 1; });
@@ -1239,6 +1253,13 @@
           var s = stOf(rr.c.id, rr.latest.id) || {};
           return h('li', null, h('button', { type: 'button', class: 'linkbtn', onclick: function () { openReel(rr.c.id, rr.r.id); } }, (S.clients.length > 1 ? rr.c.name + ' · ' : '') + rr.r.title + ' · ' + rr.latest.label),
             s.decided_at ? h('span', { class: 'sl-by', text: ' ' + t('byWhen', s.decided_by, fmtD(s.decided_at)) }) : null);
+        }))) : null,
+      // 16.12: «Netinka – aptarkime» — отдельным блоком (не в «Laukia kliento»): переделать или в архив решает Павел
+      cnt.d.length ? h('div', { class: 'nohd declined-sum', id: 'declined-sum' }, h('b', { text: t('declinedSum', cnt.d.length) }),
+        h('ul', null, cnt.d.map(function (rr) {
+          var s = stOf(rr.c.id, rr.latest.id) || {};
+          return h('li', null, h('button', { type: 'button', class: 'linkbtn', onclick: function () { openReel(rr.c.id, rr.r.id); } }, (S.clients.length > 1 ? rr.c.name + ' · ' : '') + rr.r.title + ' · ' + rr.latest.label),
+            h('span', { class: 'sl-by', text: ' ' + t('byWhen', s.decided_by, fmtD(s.decided_at)) }));
         }))) : null,
       reqs.length ? h('p', { class: 'nohd', id: 'subs-req-sum' }, h('b', { text: t('subsReqSum', reqs.map(function (c) { return c.name; }).join(', ')) })) : null,
       first ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn primary', id: 'open-unanswered', onclick: function () { openReel(first.client_id, first.reel_id, first.version_id); } }, t('openUnanswered'))) : null);
@@ -1265,8 +1286,8 @@
     // «Neperžiūrėta» / «Nauja» не показываем (Павел 27.11): непросмотренное и так стоит на этаже 2; остаются «Reikia pataisymų» и версия
     // 15.12 (Павел): клиенту — три статуса словами: 🔵 «Laukia jūsų · vN», 🟡 «🛠 Redaguojame», 🟢 «✓ Patvirtinote»; «Reikia pataisymų» — только команде
     var badge;
-    if (isClient()) badge = floor === 1 ? stChip('approved', t('st_approved')) : floor === 2 && st === 'changes' ? stChip('editing', t('st_editing')) : floor === 2 && (st === 'new' || st === 'seen') ? stChip('unseen', t('st_unseen', v.label)) : null; // 16.12 (Павел): «посмотрела, не решила» — тоже «Laukia jūsų»
-    else badge = floor === 2 && st === 'changes' ? chip('changes') : floor === 1 ? h('span', { class: 'mk approved', role: 'img', 'aria-label': t('chip_approved'), title: t('chip_approved') }) : null;
+    if (isClient()) badge = floor === 1 ? stChip('approved', t('st_approved')) : floor === 2 && st === 'changes' ? stChip('editing', t('st_editing')) : floor === 2 && st === 'declined' ? stChip('declined', t('st_declined')) : floor === 2 && (st === 'new' || st === 'seen') ? stChip('unseen', t('st_unseen', v.label)) : null; // 16.12 (Павел): «посмотрела, не решила» — тоже «Laukia jūsų»
+    else badge = floor === 2 && (st === 'changes' || st === 'declined') ? chip(st) : floor === 1 ? h('span', { class: 'mk approved', role: 'img', 'aria-label': t('chip_approved'), title: t('chip_approved') }) : null;
     var thumb = h('span', { class: 'thumb' }, cover,
       floor === 1 ? null : h('span', { class: 'play', 'aria-hidden': 'true' }),
       badge,
@@ -1603,7 +1624,7 @@
       var latest = vr.rr.latest;
       box.append(h('div', { class: 'verdict info' },
         h('p', { class: 'vt', text: t('olderVersion', vr.v.label) }),
-        s.decision ? h('p', { class: 'vs', text: s.decision === 'approved' ? t('approvedLine', s.decided_by, fmtD(s.decided_at)) : t('changesLine', s.decided_by, fmtD(s.decided_at)) }) : null,
+        s.decision ? h('p', { class: 'vs', text: t(s.decision === 'approved' ? 'approvedLine' : s.decision === 'declined' ? 'declinedLine' : 'changesLine', s.decided_by, fmtD(s.decided_at)) }) : null,
         h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn primary sm', id: 'to-latest', onclick: function () { switchVersion(latest, { t: 0 }); } }, t('toLatest', latest.label)))));
       return box;
     }
@@ -1637,9 +1658,19 @@
           h('button', { type: 'button', class: 'btn ghost sm', id: 'btn-undo', onclick: function () { decide('none'); } }, t('undo')))));
       return box;
     }
+    if (s.decision === 'declined') {
+      box.append(h('div', { class: 'verdict declined', id: 'verdict' },
+        h('p', { class: 'vt', text: t('declinedT') }),
+        h('p', { class: 'vs', text: t('byWhen', s.decided_by, fmtD(s.decided_at)) }),
+        h('p', { class: 'vs', text: t('declinedSub') }),
+        h('div', { class: 'row' },
+          h('button', { type: 'button', class: 'btn ghost sm', id: 'btn-undo', onclick: function () { decide('none'); } }, t('undo')))));
+      return box;
+    }
     box.append(h('div', { class: 'decide' },
       h('button', { type: 'button', class: 'btn ok', id: 'btn-approve', onclick: function () { decide('approved'); } }, t('approve')),
-      h('button', { type: 'button', class: 'btn chg', id: 'btn-changes', onclick: function () { decide('changes'); } }, t('needChanges'))));
+      h('button', { type: 'button', class: 'btn chg', id: 'btn-changes', onclick: function () { decide('changes'); } }, t('needChanges')),
+      h('button', { type: 'button', class: 'btn nope', id: 'btn-declined', onclick: function () { decide('declined'); } }, t('decline'))));
     return box;
   }
   function teamStatusPanel(vr) {
@@ -1831,10 +1862,11 @@
       var cid = vr.c.id, rid = vr.r.id, vid = vr.v.id;
       // «Reikia pataisymų» без заметок: сразу открываем общую заметку (в том же нажатии — иначе телефон не покажет клавиатуру)
       if (dec === 'changes' && !notesOf(cid, vid).length) noteSheet(null, { title: t('whatToChange') });
+      if (dec === 'declined') noteSheet(null, { title: t('whatNotRight') }); // комментарий необязателен: «Atšaukti» оставляет решение
       S.backend.setStatus(S.auth, cid, rid, vid, { decision: dec, by: S.name }).then(function (st) {
         S.st[cid + '|' + vid] = st;
         if (S.view === 'player' && S.vid === vid) renderSide();
-        toast(dec === 'approved' ? t('approvedToast') : dec === 'changes' ? t('changesToast') : t('undone'));
+        toast(dec === 'approved' ? t('approvedToast') : dec === 'changes' ? t('changesToast') : dec === 'declined' ? t('declinedToast') : t('undone'));
       }).catch(function () { toast(t('err')); });
     });
   }

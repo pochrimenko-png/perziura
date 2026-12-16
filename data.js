@@ -158,7 +158,7 @@
       if (!s.seen_at) { s.seen_at = now(); s.seen_by = by; }
       s.seen_pct = Math.max(s.seen_pct || 0, Math.min(100, Math.round(patch.seenPct)));
     }
-    if (patch.decision === 'approved' || patch.decision === 'changes') { s.decision = patch.decision; s.decided_by = by; s.decided_at = now(); }
+    if (patch.decision === 'approved' || patch.decision === 'changes' || patch.decision === 'declined') { s.decision = patch.decision; s.decided_by = by; s.decided_at = now(); }
     else if (patch.decision === 'none') { s.decision = null; s.decided_by = null; s.decided_at = null; }
     this._save(db);
     return delay(90).then(function () { return clone(s); });

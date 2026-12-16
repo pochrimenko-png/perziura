@@ -715,6 +715,13 @@ details.ready-fold .row { margin-bottom: 14px; }
 .chip.st.editing::before { display: none; } /* вместо точки — 🛠 в тексте */
 .chip.st.approved { background: #2b9a58; color: #ffffff; }
 .chip.st.approved::before { content: "✓"; width: auto; height: auto; border-radius: 0; background: none; font-weight: 800; } /* ✓ вместо точки (Павел 15.12) */
+/* 16.12 (Павел): «Netinka – aptarkime» — клиенту спокойная серая плашка «Aptarsime», команде — заметная */
+.chip.st.declined { background: #55565c; color: #ffffff; }
+.chip.declined { background: #8f2f1c; color: #ffffff; }
+.decide .btn.nope { grid-column: 1 / -1; min-height: 46px; font-size: 15px; background: transparent; color: var(--ink-2); border: 1.5px solid var(--line); }
+.decide .btn.nope:hover { color: var(--ink); border-color: var(--ink); }
+.verdict.declined { background: var(--surface); border: 1px solid var(--line-2); color: var(--ink); }
+.nohd.declined-sum { background: #8f2f1c; color: #ffffff; }
 .card.sm .thumb .chip.st { left: 5px; top: 5px; max-width: calc(100% - 10px); font-size: 10px; padding: 4px 6px; letter-spacing: -0.02em; }
 .card.sm .thumb .chip.st { gap: 3px; }
 .card.sm .thumb .chip.st:not(.approved)::before { display: none; }
