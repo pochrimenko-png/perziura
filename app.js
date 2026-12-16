@@ -1265,7 +1265,7 @@
     // «Neperžiūrėta» / «Nauja» не показываем (Павел 27.11): непросмотренное и так стоит на этаже 2; остаются «Reikia pataisymų» и версия
     // 15.12 (Павел): клиенту — три статуса словами: 🔵 «Laukia jūsų · vN», 🟡 «🛠 Redaguojame», 🟢 «✓ Patvirtinote»; «Reikia pataisymų» — только команде
     var badge;
-    if (isClient()) badge = floor === 1 ? stChip('approved', t('st_approved')) : floor === 2 && st === 'changes' ? stChip('editing', t('st_editing')) : floor === 2 && st === 'new' ? stChip('unseen', t('st_unseen', v.label)) : null;
+    if (isClient()) badge = floor === 1 ? stChip('approved', t('st_approved')) : floor === 2 && st === 'changes' ? stChip('editing', t('st_editing')) : floor === 2 && (st === 'new' || st === 'seen') ? stChip('unseen', t('st_unseen', v.label)) : null; // 16.12 (Павел): «посмотрела, не решила» — тоже «Laukia jūsų»
     else badge = floor === 2 && st === 'changes' ? chip('changes') : floor === 1 ? h('span', { class: 'mk approved', role: 'img', 'aria-label': t('chip_approved'), title: t('chip_approved') }) : null;
     var thumb = h('span', { class: 'thumb' }, cover,
       floor === 1 ? null : h('span', { class: 'play', 'aria-hidden': 'true' }),
